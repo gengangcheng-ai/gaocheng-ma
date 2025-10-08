@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>藁城区四维度数字人文地图</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  body{margin:0;padding:0;font-family:Microsoft YaHei,Segoe UI,Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#f5f7fa 0%,#e4edf5 100%);color:#333;}
+  #map{height:100vh;width:100%;}
+  .header{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:1000;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);padding:15px 30px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.1);}
+  .header h1{margin:0;color:#2c3e50;font-size:22px;text-align:center;}
+  .legend{position:absolute;bottom:30px;right:30px;z-index:1000;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);padding:15px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.1);}
+  .legend h3{margin:0 0 10px 0;color:#2c3e50;font-size:16px;border-bottom:2px solid #e0e7ff;padding-bottom:6px;}
+  .legend-item{display:flex;align-items:center;margin-bottom:8px;font-size:14px;}
+  .legend-icon{width:28px;height:28px;margin-right:8px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;}
+  .popup-content{max-width:300px;background:rgba(255,255,255,.95);padding:15px;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,.1);}
+  .popup-content h3{margin:0 0 10px 0;color:#2c3e50;font-size:18px;border-bottom:2px solid #e0e7ff;padding-bottom:6px;}
+  .popup-content p{margin:6px 0;font-size:14px;color:#4a5568;}
+  .popup-content .quote{font-style:italic;color:#4a5568;border-left:3px solid #3498db;padding-left:10px;margin:10px 0;background:rgba(236,240,241,.3);padding:8px;border-radius:4px;}
+  .popup-content .youth-action{background:rgba(46,204,113,.08);padding:10px;border-radius:6px;margin-top:10px;border-left:3px solid #2ecc71;}
+  .leaflet-div-icon {background: transparent !important;border: none !important;box-shadow: none !important;}
+</style>
+</head>
+<body>
+  <div class="header"><h1>🏮 藁城区四维度数字人文地图</h1></div>
+  <div id="map"></div>
+  <div class="legend">
+    <h3>图例</h3>
+    <div class="legend-item"><div class="legend-icon" style="background:#8B4513;">道</div><span>道德文化传承</span></div>
+    <div class="legend-item"><div class="legend-icon" style="background:#4169E1;">法</div><span>法治建设实践</span></div>
+    <div class="legend-item"><div class="legend-icon" style="background:#32CD32;">核</div><span>核心价值观</span></div>
+    <div class="legend-item"><div class="legend-icon" style="background:#FF6347;">挑</div><span>发展挑战</span></div>
+  </div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // 初始化地图（暂不设定中心）
+  const map = L.map('map');
+
+  // 添加高德底图
+  L.tileLayer(
+    'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}',
+    { subdomains: '1234', attribution: '&copy; 高德地图' }
+  ).addTo(map);
+
+  // 定义图标样式
+  const icons = {
+    moral:  L.divIcon({ html:'<div style="background:#8B4513;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 16px 宋体;">道</div>', iconSize:[32,32] }),
+    law:    L.divIcon({ html:'<div style="background:#4169E1;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 16px 宋体;">法</div>', iconSize:[32,32] }),
+    core:   L.divIcon({ html:'<div style="background:#32CD32;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 16px 宋体;">核</div>', iconSize:[32,32] }),
+    challenge: L.divIcon({ html:'<div style="background:#FF6347;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 16px 宋体;">挑</div>', iconSize:[32,32] })
+  };
+
+  // 定义点位信息
+  const points = [
+    {
+      type:'moral',
+      coord:[38.0283,114.8158],
+      title:'藁城宫灯博物馆',
+      content:`
+        <div class="popup-content">
+          <h3>🏮 藁城宫灯博物馆</h3>
+          <img src="images/gongdeng.jpg" style="width:100%;border-radius:8px;margin-bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+          <p><strong>维度：</strong>道德文化传承</p>
+          <p>全国唯一宫灯主题非遗馆，体验“精益求精、诚信守诺”的工匠精神。</p>
+          <div class="quote">"做灯如做人，要光明磊落。"<br>——非遗传承人张师傅</div>
+        </div>`
+    },
+    {
+      type:'law',
+      coord:[38.0204,114.8354],
+      title:'藁城区人民法院',
+      content:`
+        <div class="popup-content">
+          <h3>⚖️ 藁城区人民法院</h3>
+          <img src="images/fayuan.jpg" style="width:100%;border-radius:8px;margin-bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+          <p><strong>维度：</strong>法治建设实践</p>
+          <p>设立“宫灯产业巡回法庭”，2023年审结知识产权案赔偿120万元。</p>
+          <div class="quote">"法治是最好的营商环境。"</div>
+        </div>`
+    },
+    {
+      type:'core',
+      coord:[38.0391,114.6950],
+      title:'岗上镇乡村振兴示范区',
+      content:`
+        <div class="popup-content">
+          <h3>🌾 岗上镇乡村振兴示范区</h3>
+          <img src="images/gangshang.jpg" style="width:100%;border-radius:8px;margin-bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+          <p><strong>维度：</strong>社会主义核心价值观·富强</p>
+          <p>“道德银行”积分兑换生活用品；村民议事会一年解决民生实事36件。</p>
+        </div>`
+    },
+    {
+      type:'challenge',
+      coord:[38.0249,114.8343],
+      title:'空巢老人关爱中心',
+      content:`
+        <div class="popup-content">
+          <h3>👴 空巢老人关爱中心</h3>
+          <img src="images/laoren.jpg" style="width:100%;border-radius:8px;margin-bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+          <p><strong>维度：</strong>发展挑战与青年责任</p>
+          <p>藁城35%老人独居；志愿者每周三固定陪伴+防诈骗普法。</p>
+          <div class="youth-action"><strong>青年行动：</strong>陪伴、普法、健康档案、时间银行。</div>
+        </div>`
+    }
+  ];
+
+  // 添加标记到地图
+  points.forEach(p => {
+    L.marker(p.coord, { icon: icons[p.type], riseOnHover:true })
+      .addTo(map)
+      .bindPopup(p.content, { maxWidth:300 });
+  });
+
+  // 自动缩放到所有标记点
+  const bounds = L.latLngBounds(points.map(p => p.coord));
+  map.fitBounds(bounds, { padding: [50, 50] });
+
+  // 比例尺
+  L.control.scale({ position: 'bottomleft', metric: true, imperial: false }).addTo(map);
+</script>
+</body>
+</html>
